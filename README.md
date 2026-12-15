@@ -1,3 +1,7 @@
+# Fairness Evidence Tracker
+
+A companion for ASReview LAB that joins screening decisions to reviewer reasons. [Setup, synthetic demo and tests](fairness_tracker/README.md).
+
 <!-- ASReview LAB v3 Banner -->
 <p align="center">
   <img width="60%" height="60%" src="https://raw.githubusercontent.com/asreview/asreview-artwork/refs/heads/master/LogoASReview/asreview_logo_light.svg">

@@ -1,0 +1,4 @@
+evidence_id,title,abstract
+SYN-01,Synthetic audit of classifier error rates,Compares error rates across two fictional groups.
+SYN-02,Synthetic benchmark of sorting speed,Measures run time on generated lists.
+SYN-03,Synthetic calibration across cohorts,Compares predicted and observed frequencies in simulated cohorts.

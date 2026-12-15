@@ -1,0 +1,3 @@
+evidence_id,decision,reason
+SYN-02,excluded,Reports only run time and supplies no group fairness measure.
+SYN-01,included,Reports a between-group error rate comparison on synthetic data.

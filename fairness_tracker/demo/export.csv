@@ -1,0 +1,4 @@
+,evidence_id,title,abstract,asreview_group_id,asreview_label,asreview_time,asreview_note
+0,SYN-01,Synthetic audit of classifier error rates,Compares error rates across two fictional groups.,0,1,2026-12-15 15:57:52,
+2,SYN-03,Synthetic calibration across cohorts,Compares predicted and observed frequencies in simulated cohorts.,2,,,
+1,SYN-02,Synthetic benchmark of sorting speed,Measures run time on generated lists.,1,0,2026-12-15 15:57:52,

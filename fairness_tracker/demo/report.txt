@@ -1,0 +1,21 @@
+Fairness Evidence Tracker
+Exported decision snapshot
+
+Exported records: 3
+Included: 1
+Excluded: 1
+Unseen: 1
+
+Decision trail (export order)
+
+SYN-01 | Included | Synthetic audit of classifier error rates
+  Decision time: 2026-12-15 15:57:52
+  Reason: Reports a between-group error rate comparison on synthetic data.
+
+SYN-03 | Unseen | Synthetic calibration across cohorts
+  Decision time: unavailable
+  Reason: Awaiting screening
+
+SYN-02 | Excluded | Synthetic benchmark of sorting speed
+  Decision time: 2026-12-15 15:57:52
+  Reason: Reports only run time and supplies no group fairness measure.
