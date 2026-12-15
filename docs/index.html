@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive portfolio demo that turns paper-screening decisions and reviewer reasons into a traceable evidence report.">
+<title>Fairness Evidence Tracker</title>
+<style>
+:root{color-scheme:light;--ink:#142622;--muted:#455c55;--brand:#075a43;--line:#cbd9d2;--bg:#f1f6f3;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.55 system-ui,sans-serif}main,footer{max-width:1120px;margin:auto;padding:0 24px}header{padding:52px 0 28px;max-width:760px}h1{font-size:clamp(2.1rem,6vw,4.1rem);letter-spacing:-.055em;line-height:1.04;margin:.3em 0}h2,h3,p{margin:0 0 .6rem}header p,.help,footer{color:var(--muted)}a{color:var(--brand)}.tag,.pill{font-size:.875rem;font-weight:700;border-radius:999px;padding:4px 10px;display:inline-block;background:#e1efe8;color:#084e39}.pill.Excluded{background:#faeddf;color:#744014}.pill.Unseen{background:#edf0ef;color:#3d4b46}.grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:start}.panel{border:1px solid var(--line);border-radius:16px;background:var(--paper);padding:clamp(16px,3vw,24px);min-width:0}.card{padding:16px 0;border-bottom:1px solid var(--line)}.card h3{font-size:1rem;margin-top:.5rem}.id{font:600 .875rem ui-monospace,monospace;margin-right:8px;display:inline-block}label{display:block;font-weight:600;margin:.6rem 0 .25rem}textarea{width:100%;min-height:76px;resize:vertical;border:1px solid #aabeb2;border-radius:8px;padding:.65rem;color:var(--ink);font:inherit;background:#fbfdfc}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{border:1px solid var(--brand);border-radius:8px;padding:.64rem .9rem;font:inherit;font-weight:650;cursor:pointer;background:var(--brand);color:white}button.secondary{background:white;color:var(--brand)}button:disabled{opacity:.52;cursor:not-allowed}button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ae6b0b;outline-offset:3px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:.9rem 0}.stat{background:#edf5f0;padding:10px;border-radius:8px;font-size:.875rem}.stat strong{display:block;font-size:1.5rem}pre{background:#132820;color:#f0fff6;padding:14px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font: .88rem/1.55 ui-monospace,monospace}footer{padding-top:24px;padding-bottom:36px}.status{min-height:1.6em;margin:.7rem 0 0;font-size:.9rem}@media(max-width:790px){.grid{grid-template-columns:1fr}header{padding-top:32px}}
+</style></head>
+<body><main><header><span class="tag">Interactive research demo</span><h1>Fairness Evidence Tracker</h1><p>Turn paper-screening decisions into a report that shows what was included, what was excluded, and why.</p><p>Try the three fictional papers below. No account or data upload needed.</p></header>
+<div class="grid"><section class="panel" aria-labelledby="papers"><h2 id="papers">Screening decisions</h2><p class="help">Edit the reviewer reasons. The sample labels are fixed.</p><div id="records"></div>
+<div class="actions"><button id="generate" type="button">Generate report</button><button id="reset" type="button" class="secondary">Reset example</button></div><p class="status" id="status" role="status"></p><noscript>Enable JavaScript to use this interactive demo.</noscript></section>
+<section class="panel" aria-labelledby="summary"><h2 id="summary">Evidence report</h2><p class="help">A snapshot of these synthetic decisions, not a published finding.</p><div class="stats" id="stats"></div><pre id="report" tabindex="0" aria-label="Generated decision report"></pre><button id="download" type="button" class="secondary">Download report</button></section></div></main>
+<footer><a href="https://github.com/Udipipannaga/fairness-evidence-tracker">Project source and tests</a> · Credits: companion workflow for <a href="https://github.com/asreview/asreview">ASReview LAB</a>. This site demonstrates reporting, not paper ranking.</footer>
+<script>
+
+const sample = [
+  {id:"SYN-01", label:"Included", title:"Synthetic audit of classifier error rates", reason:"Reports a between-group error rate comparison on synthetic data."},
+  {id:"SYN-03", label:"Unseen", title:"Synthetic calibration across cohorts", reason:"Awaiting screening"},
+  {id:"SYN-02", label:"Excluded", title:"Synthetic benchmark of sorting speed", reason:"Reports only run time and supplies no group fairness measure."}
+];
+function buildReport(records) {
+  const counts = {Included:0, Excluded:0, Unseen:0};
+  for (const r of records) {
+    if (!Object.hasOwn(counts,r.label)) throw new Error("Unknown decision.");
+    if (r.label !== "Unseen" && !r.reason.trim()) throw new Error("Add a reason for " + r.id + ".");
+    counts[r.label]++;
+  }
+  const body = records.map(r => r.id + " | " + r.label + " | " + r.title + "\n  Reason: " + (r.label === "Unseen" ? "Awaiting screening" : r.reason.trim())).join("\n\n");
+  return { counts, text: ["Fairness Evidence Tracker","Synthetic example • Decision snapshot","", "Exported records: " + records.length, "Included: " + counts.Included, "Excluded: " + counts.Excluded, "Unseen: " + counts.Unseen, "", "Decision trail", "", body, ""].join("\n") };
+}
+
+const get=id=>document.getElementById(id);
+let current=null;
+function renderInputs(){
+ const container=get("records"); container.replaceChildren();
+ for(const r of sample){
+   const card=document.createElement("article");card.className="card";
+   const id=document.createElement("span");id.className="id";id.textContent=r.id;
+   const pill=document.createElement("span");pill.className="pill "+r.label;pill.textContent=r.label;
+   const title=document.createElement("h3");title.textContent=r.title;card.append(id,pill,title);
+   if(r.label==="Unseen"){
+     const note=document.createElement("p");note.className="help";note.textContent="Awaiting screening";card.append(note);
+   }else{
+     const label=document.createElement("label");label.htmlFor="reason-"+r.id;label.textContent="Reviewer reason";
+     const area=document.createElement("textarea");area.id=label.htmlFor;area.maxLength=400;area.value=r.reason;
+     area.addEventListener("input",()=>{current=null;get("download").disabled=true;get("status").textContent="Reason changed. Generate a fresh report to include it.";});card.append(label,area);
+   }
+   container.append(card);
+ }
+}
+function generate(){
+ try {
+   const data=sample.map(r=>({...r,reason:get("reason-"+r.id)?.value??r.reason}));
+   current=buildReport(data);get("report").textContent=current.text;
+   const stats=get("stats");stats.replaceChildren();
+   for(const [label,n] of Object.entries(current.counts)){
+     const e=document.createElement("div");e.className="stat";const count=document.createElement("strong");count.textContent=n;e.append(count,label);stats.append(e);
+   }
+   get("download").disabled=false;get("status").textContent="Report ready.";
+ }catch(e){current=null;get("download").disabled=true;get("status").textContent=e.message;}
+}
+get("generate").addEventListener("click",generate);
+get("reset").addEventListener("click",()=>{renderInputs();generate();get("status").textContent="Example reset.";});
+get("download").addEventListener("click",()=>{
+ if(!current)return;
+ const url=URL.createObjectURL(new Blob([current.text],{type:"text/plain;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="fairness-evidence-report.txt";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+renderInputs();generate();get("status").textContent="";
+</script></body></html>
