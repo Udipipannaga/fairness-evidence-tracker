@@ -1,6 +1,6 @@
 # Fairness Evidence Tracker
 
-A companion for ASReview LAB that joins screening decisions to reviewer reasons. [Setup, synthetic demo and tests](fairness_tracker/README.md).
+A companion for ASReview LAB that joins screening decisions to reviewer reasons. [Try the interactive demo](https://raw.githack.com/Udipipannaga/fairness-evidence-tracker/main/docs/index.html). ASReview LAB supplies the upstream screening and CSV export. [Setup, synthetic demo and tests](fairness_tracker/README.md).
 
 <!-- ASReview LAB v3 Banner -->
 <p align="center">

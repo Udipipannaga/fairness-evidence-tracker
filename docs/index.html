@@ -16,9 +16,9 @@
 <script>
 
 const sample = [
-  {id:"SYN-01", label:"Included", title:"Synthetic audit of classifier error rates", reason:"Reports a between-group error rate comparison on synthetic data."},
-  {id:"SYN-03", label:"Unseen", title:"Synthetic calibration across cohorts", reason:"Awaiting screening"},
-  {id:"SYN-02", label:"Excluded", title:"Synthetic benchmark of sorting speed", reason:"Reports only run time and supplies no group fairness measure."}
+  {id:"SYN-01", label:"Included", time:"2026-12-15 15:57:52", title:"Synthetic audit of classifier error rates", reason:"Reports a between-group error rate comparison on synthetic data."},
+  {id:"SYN-03", label:"Unseen", time:"unavailable", title:"Synthetic calibration across cohorts", reason:"Awaiting screening"},
+  {id:"SYN-02", label:"Excluded", time:"2026-12-15 15:57:52", title:"Synthetic benchmark of sorting speed", reason:"Reports only run time and supplies no group fairness measure."}
 ];
 function buildReport(records) {
   const counts = {Included:0, Excluded:0, Unseen:0};
@@ -27,8 +27,8 @@ function buildReport(records) {
     if (r.label !== "Unseen" && !r.reason.trim()) throw new Error("Add a reason for " + r.id + ".");
     counts[r.label]++;
   }
-  const body = records.map(r => r.id + " | " + r.label + " | " + r.title + "\n  Reason: " + (r.label === "Unseen" ? "Awaiting screening" : r.reason.trim())).join("\n\n");
-  return { counts, text: ["Fairness Evidence Tracker","Synthetic example • Decision snapshot","", "Exported records: " + records.length, "Included: " + counts.Included, "Excluded: " + counts.Excluded, "Unseen: " + counts.Unseen, "", "Decision trail", "", body, ""].join("\n") };
+  const body = records.map(r => r.id + " | " + r.label + " | " + r.title + "\n  Decision time: " + r.time + "\n  Reason: " + (r.label === "Unseen" ? "Awaiting screening" : r.reason.trim())).join("\n\n");
+  return { counts, text: ["Fairness Evidence Tracker","Exported decision snapshot","", "Exported records: " + records.length, "Included: " + counts.Included, "Excluded: " + counts.Excluded, "Unseen: " + counts.Unseen, "", "Decision trail (export order)", "", body, ""].join("\n") };
 }
 
 const get=id=>document.getElementById(id);
